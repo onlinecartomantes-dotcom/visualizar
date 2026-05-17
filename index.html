@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simpatias Para o Amor</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib = window['pdfjs-dist/build/pdf'];
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #2b0000, #000000 70%);
+      color: white;
+      overflow-x: hidden;
+    }
+
+    .viewer {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 15px;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .logo h1 {
+      color: gold;
+      font-size: 42px;
+      margin-bottom: 10px;
+      text-shadow: 0 0 20px rgba(255,215,0,0.5);
+    }
+
+    .logo p {
+      color: #fff;
+      font-size: 18px;
+      letter-spacing: 3px;
+    }
+
+    .flip-container {
+      width: 100%;
+      overflow: hidden;
+      width: 100%;
+      max-width: 900px;
+      background: rgba(0,0,0,0.7);
+      border: 2px solid rgba(255,215,0,0.3);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 0 40px rgba(255,0,0,0.4);
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      height: auto;
+      border-radius: 10px;
+      background: white;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: linear-gradient(45deg, #ff0000, #7a0000);
+      border: none;
+      color: white;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 20px rgba(255,0,0,0.5);
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(45deg, #ff4444, #aa0000);
+    }
+
+    .page-info {
+      margin-top: 15px;
+      text-align: center;
+      color: #ddd;
+      font-size: 16px;
+    }
+
+    .offer-page {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .offer-box {
+      max-width: 800px;
+      width: 100%;
+      background: rgba(0,0,0,0.85);
+      border-radius: 25px;
+      border: 2px solid rgba(255,215,0,0.3);
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(255,0,0,0.5);
+    }
+
+    .offer-box img {
+      width: 100%;
+      max-width: 450px;
+      border-radius: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 0 30px rgba(255,0,0,0.5);
+    }
+
+    .offer-title {
+      font-size: 42px;
+      color: gold;
+      margin-bottom: 15px;
+      text-shadow: 0 0 20px rgba(255,215,0,0.5);
+    }
+
+    .offer-price {
+      font-size: 34px;
+      margin-bottom: 25px;
+      color: white;
+    }
+
+    .buy-btn {
+      display: inline-block;
+      margin-top: 15px;
+      background: linear-gradient(45deg, #ff0000, #b30000);
+      color: white;
+      padding: 18px 40px;
+      border-radius: 60px;
+      font-size: 22px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+      box-shadow: 0 0 30px rgba(255,0,0,0.6);
+    }
+
+    .buy-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .offer-description {
+      margin-top: 30px;
+      line-height: 1.8;
+      font-size: 18px;
+      color: #ddd;
+    }
+
+    .gold {
+      color: gold;
+      font-weight: bold;
+    }
+
+    @media(max-width: 1024px){
+      .flip-container {
+        padding: 12px;
+      }
+
+      button {
+        width: 100%;
+        max-width: 320px;
+      }
+    }
+
+    @media(max-width: 768px){
+      .logo h1 {
+        font-size: 30px;
+      }
+
+      .offer-title {
+        font-size: 28px;
+      }
+
+      .offer-price {
+        font-size: 24px;
+      }
+
+      .buy-btn {
+        font-size: 18px;
+        padding: 15px 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="viewer" id="viewerSection">
+
+    <div class="logo">
+      <h1>SIMPATIAS PARA O AMOR</h1>
+      <p>PAI MARCIO DE OXOSSI • O REI DAS SIMPATIAS</p>
+    </div>
+
+    <div class="flip-container">
+      <canvas id="pdf-render"></canvas>
+
+      <div class="controls">
+        <button id="prev-page">⬅ Página Anterior</button>
+        <button id="next-page">Próxima Página ➡</button>
+      </div>
+
+      <div class="page-info">
+        Página <span id="page-num"></span> de <span id="page-count"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="offer-page" id="offerPage">
+    <div class="offer-box">
+
+      <img src="https://i.ibb.co/Z6GXstZz/Chat-GPT-Image-17-05-2026-05-56-32.png" alt="Capa Ebook">
+
+      <div class="offer-title">COMPRAR EBOOK</div>
+
+      <div class="offer-price">
+        POR APENAS <span class="gold">R$17,90</span>
+      </div>
+
+      <a class="buy-btn" href="https://pay.wiapy.com/7gIcFw3UEN" target="_blank">
+        COMPRAR AGORA
+      </a>
+
+      <div class="offer-description">
+        Após a confirmação da compra, o livro será enviado diretamente para o seu e-mail.
+        <br><br>
+        Você poderá:
+        <br><br>
+        ✨ Ler digitalmente no estilo Flipbook
+        <br>
+        ✨ Baixar o PDF completo
+        <br>
+        ✨ Acesso imediato após pagamento
+        <br>
+        ✨ Pagamento único e acesso vitalício
+        <br><br>
+        <span class="gold">Desperte o amor, fortaleça seus caminhos e aprenda simpatias poderosas.</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+
+    // IMPORTANTE:
+    // Para funcionar no GitHub Pages você PRECISA subir os PDFs junto do HTML.
+    // Coloque todos os PDFs na mesma pasta do index.html.
+
+    const pdfFiles = [
+      'SIMPATIAS PARA O AMOR-1.pdf',
+      'SIMPATIAS PARA O AMOR-2.pdf',
+      'SIMPATIAS PARA O AMOR-3.pdf',
+      'SIMPATIAS PARA O AMOR-4.pdf',
+      'SIMPATIAS PARA O AMOR-5.pdf',
+      'SIMPATIAS PARA O AMOR-6.pdf',
+      'SIMPATIAS PARA O AMOR-7.pdf',
+      'SIMPATIAS PARA O AMOR-8.pdf'
+    ];
+
+    let currentPdfIndex = 0;
+    let pdfDoc = null,
+        pageNum = 1,
+        pageRendering = false,
+        pageNumPending = null,
+        scale = 1.5,
+        canvas = document.getElementById('pdf-render'),
+        ctx = canvas.getContext('2d');
+
+    function loadPDF(index){
+      pdfjsLib.getDocument(pdfFiles[index]).promise.then(function(pdfDoc_){
+        pdfDoc = pdfDoc_;
+        document.getElementById('page-count').textContent = pdfDoc.numPages;
+        pageNum = 1;
+        renderPage(pageNum);
+      });
+    }
+
+    function renderPage(num) {
+      pageRendering = true;
+
+      pdfDoc.getPage(num).then(function(page) {
+        var viewport = page.getViewport({scale: scale});
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        var renderContext = {
+          canvasContext: ctx,
+          viewport: viewport
+        };
+
+        var renderTask = page.render(renderContext);
+
+        renderTask.promise.then(function() {
+          pageRendering = false;
+          if (pageNumPending !== null) {
+            renderPage(pageNumPending);
+            pageNumPending = null;
+          }
+        });
+      });
+
+      document.getElementById('page-num').textContent = num;
+    }
+
+    function queueRenderPage(num) {
+      if (pageRendering) {
+        pageNumPending = num;
+      } else {
+        renderPage(num);
+      }
+    }
+
+    document.getElementById('prev-page').addEventListener('click', function() {
+      if (pageNum <= 1) {
+        if(currentPdfIndex > 0){
+          currentPdfIndex--;
+          loadPDF(currentPdfIndex);
+        }
+        return;
+      }
+      pageNum--;
+      queueRenderPage(pageNum);
+    });
+
+    document.getElementById('next-page').addEventListener('click', function() {
+      if (pageNum >= pdfDoc.numPages) {
+
+        if(currentPdfIndex < pdfFiles.length - 1){
+          currentPdfIndex++;
+          loadPDF(currentPdfIndex);
+          return;
+        }
+
+        document.getElementById('viewerSection').style.display = 'none';
+        document.getElementById('offerPage').style.display = 'flex';
+        return;
+      }
+
+      pageNum++;
+      queueRenderPage(pageNum);
+    });
+
+    loadPDF(currentPdfIndex);
+
+  </script>
+
+</body>
+</html>
